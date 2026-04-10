@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Sliding Puzzle</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #2c3e50; color: white; height: 100vh; margin: 0; padding-top: 20px; }
+        h1 { margin-bottom: 10px; }
+        .puzzle-board { display: grid; grid-template-columns: repeat(3, 100px); grid-template-rows: repeat(3, 100px); gap: 10px; background-color: #34495e; padding: 10px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        .tile { width: 100px; height: 100px; background-color: #3498db; color: white; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; border-radius: 4px; cursor: pointer; user-select: none; transition: background 0.2s; }
+        .tile:hover { background-color: #2980b9; }
+        .tile.empty { background-color: #7f8c8d; cursor: default; }
+        #message { margin-top: 20px; font-size: 20px; color: #2ecc71; font-weight: bold; }
+        button { margin-top: 20px; padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #e67e22; border: none; color: white; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+    <h1>সংখ্যার পাজল</h1>
+    <div class="puzzle-board" id="board"></div>
+    <div id="message"></div>
+    <button onclick="shuffleGame()">নতুন করে শুরু (Shuffle)</button>
+
+    <script>
+        const boardElement = document.getElementById('board');
+        const messageElement = document.getElementById('message');
+        let tiles = [1, 2, 3, 4, 5, 6, 7, 8, null]; // null মানে খালি ঘর
+
+        function createBoard() {
+            boardElement.innerHTML = '';
+            tiles.forEach((tile, index) => {
+                const tileElement = document.createElement('div');
+                tileElement.classList.add('tile');
+                if (tile === null) {
+                    tileElement.classList.add('empty');
+                    tileElement.textContent = '';
+                } else {
+                    tileElement.textContent = tile;
+                    tileElement.addEventListener('click', () => moveTile(index));
+                }
+                boardElement.appendChild(tileElement);
+            });
+        }
+
+        function moveTile(index) {
+            const emptyIndex = tiles.indexOf(null);
+            const row = Math.floor(index / 3);
+            const col = index % 3;
+            const emptyRow = Math.floor(emptyIndex / 3);
+            const emptyCol = emptyIndex % 3;
+
+            // চেক করা হচ্ছে ক্লিক করা ঘরটি খালি ঘরের পাশে কি না
+            const isAdjacent = Math.abs(row - emptyRow) + Math.abs(col - emptyCol) === 1;
+
+            if (isAdjacent) {
+                tiles[emptyIndex] = tiles[index];
+                tiles[index] = null;
+                createBoard();
+                checkWin();
+            }
+        }
+
+        function checkWin() {
+            const winState = [1, 2, 3, 4, 5, 6, 7, 8, null];
+            if (tiles.every((val, index) => val === winState[index])) {
+                messageElement.textContent = "অভিনন্দন! আপনি জিতেছেন!";
+            } else {
+                messageElement.textContent = "";
+            }
+        }
+
+        function shuffleGame() {
+            // পাজলটি এলোমেলো করা
+            for (let i = tiles.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+            }
+            messageElement.textContent = "";
+            createBoard();
+        }
+
+        createBoard();
+        shuffleGame(); // শুরুতেই এলোমেলো করে দেওয়া
+    </script>
+</body>
+</html>
